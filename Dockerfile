@@ -1,4 +1,4 @@
-FROM php:8.5.13-apache
+FROM php:8.5.14-apache
 
 ENV DB_HOST localhost
 ENV DB_PORT 3306
@@ -20,12 +20,10 @@ RUN apt-get update && apt-get install -y \
     && pecl install imagick \
     && docker-php-ext-enable imagick
 
-# Apache comes preinstalled in php:*-apache and is not refreshed by the install above;
-# upgrade it so Debian security fixes land without waiting for a new php base image
-# (e.g. 2.4.72-1~deb13u1, Dec 2026 httpd CVEs).
+# Packages preinstalled in php:*-apache (Apache included) are not refreshed by the install
+# above; upgrade them all so Debian security fixes land without waiting for a new php base image.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade \
-        apache2 apache2-bin apache2-data apache2-utils \
+    && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY . /var/www/html/
